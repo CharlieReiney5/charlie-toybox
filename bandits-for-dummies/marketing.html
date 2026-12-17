@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Website optimization: from A/B tests to bandits</title>
+<title>Digital marketing: from A/B tests to bandits</title>
 <link rel="stylesheet" href="shared.css">
 <style>
   .step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 22px 26px;margin:0 0 26px}
@@ -25,13 +25,28 @@
   @media(max-width:820px){.twocol{grid-template-columns:1fr}}
   ul.compare{max-width:68ch;margin:6px 0 0;padding-left:20px}
   ul.compare li{margin-bottom:6px}
+  .part{font-family:var(--display);font-size:clamp(22px,3vw,28px);margin:40px 0 4px}
+  .part-lede{max-width:68ch;color:var(--muted);margin:0 0 16px}
+  nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}
+  nav.toc a{font-size:14px;font-weight:600;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:99px;padding:5px 12px;text-decoration:none}
+  nav.toc a:hover{background:#f0f4fa}
 </style>
 </head>
 <body>
 <div class="wrap">
   <p class="crumb"><a href="index.html">← All modules</a></p>
-  <h1>Website optimization: from A/B tests to bandits</h1>
-  <p class="lede">You run a website and want more visitors to sign up. You have ideas for a better headline, button or page, but you do not know which one works. This module starts with the classic answer, an A/B test, and then shows why a multi-armed bandit is the natural next step. Every number here is simulated: each variant has a hidden sign-up rate, and each visitor either signs up or does not.</p>
+  <h1>Digital marketing: from A/B tests to bandits</h1>
+  <p class="lede">Marketing is full of choices you cannot settle in advance: which page to show, what price to charge, how deep a discount to offer, where to spend the budget. This module starts with the classic answer, an A/B test, shows why a multi-armed bandit is the natural next step, and then applies the same idea to pricing, promotions and budget allocation. Every number here is simulated, with hidden rates you can reveal at the end of each run.</p>
+  <nav class="toc" aria-label="Sections">
+    <a href="#part-cx">1. Website and CX testing</a>
+    <a href="#part-pricing">2. Dynamic pricing</a>
+    <a href="#part-promo">3. Promotions and discounts</a>
+    <a href="#part-budget">4. Budget across channels</a>
+    <a href="#wrap">Wrap-up</a>
+  </nav>
+
+  <h2 class="part" id="part-cx">Part 1 · Website and CX testing</h2>
+  <p class="part-lede">You want more visitors to sign up and you have ideas for a better headline, button or page. Each variant has a hidden sign-up rate, and each visitor either signs up or does not.</p>
 
   <!-- ===================== STEP 1 ===================== -->
   <section class="step" id="s1">
@@ -145,16 +160,49 @@
     </div>
   </section>
 
-  <!-- ===================== WRAP-UP ===================== -->
+  <!-- ===================== PART 2: PRICING ===================== -->
+  <h2 class="part" id="part-pricing">Part 2 · Dynamic pricing</h2>
+  <p class="part-lede">Now the reward is money, not a yes or no. A higher price earns more per sale but fewer people buy. The best price is the one with the highest <i>expected profit per visitor</i>: conversion rate × margin.</p>
   <section class="step">
+    <div class="prose">
+      <p>You sell a subscription that costs you $5 per customer to serve, and you are choosing between five price points. Each price has a hidden conversion rate that falls as the price rises. The bandit uses the same trick as before: it draws a plausible conversion rate for each price, multiplies it by that price's margin, and charges the price with the highest draw. Prices that are clearly unprofitable stop being shown quickly.</p>
+      <p class="sub">Real pricing has extra rules this simulation leaves out: showing different people different prices at the same time can be unfair or illegal in some settings, and customers notice when prices move around. Many teams test prices across time periods or regions instead of per visitor.</p>
+    </div>
+    <div id="lab-pricing"></div>
+  </section>
+
+  <!-- ===================== PART 3: PROMOTIONS ===================== -->
+  <h2 class="part" id="part-promo">Part 3 · Promotions and discounts</h2>
+  <p class="part-lede">A deeper discount gets more people to redeem, but each redemption earns less. Which discount depth makes the most profit per shopper?</p>
+  <section class="step">
+    <div class="prose">
+      <p>Shoppers get an offer on a $60 basket that normally earns you $24 in margin. A discount comes straight out of that margin, so a 40% discount ($24 off) leaves you nothing. Each discount depth has a hidden redemption rate. The deepest discount always has the most redemptions, so a test that only looks at redemption rate picks the wrong winner; the bandit, like a well-designed test, scores each offer on profit.</p>
+      <p class="sub">Not modelled here: discounts can pull sales forward from later weeks or teach customers to wait for the next deal, so real promo tests often track longer-term revenue too.</p>
+    </div>
+    <div id="lab-promo"></div>
+  </section>
+
+  <!-- ===================== PART 4: BUDGET ===================== -->
+  <h2 class="part" id="part-budget">Part 4 · Budget allocation across channels</h2>
+  <p class="part-lede">The arms do not have to be versions of a page. They can be the places you spend money. Every block of budget is a pull, and the reward is the revenue it brings back.</p>
+  <section class="step">
+    <div class="prose">
+      <p>You have an annual budget to split across six channels. Each $100 block you spend either brings in a customer or does not, with a hidden rate per channel, and customers from different channels spend different amounts on average. An even split funds bad channels all year. Testing for a quarter and then going all-in is quicker, but stakes everything on one quarter's noisy numbers. The bandit shifts spend toward the channels that return the most as it goes.</p>
+      <p class="sub">Simplified on purpose: real channels saturate (the next dollar earns less than the last), results arrive with a delay, and attribution is uncertain. In practice teams cap how fast spend can move each week and combine bandits with marketing-mix models, but the core logic of shifting spend toward what is working is the same.</p>
+    </div>
+    <div id="lab-budget"></div>
+  </section>
+
+  <!-- ===================== WRAP-UP ===================== -->
+  <section class="step" id="wrap">
     <p class="kicker">Wrap-up</p>
     <h2>A bandit is the next step after an A/B test</h2>
     <div class="twocol">
       <div>
         <h3 style="font-family:var(--display);font-weight:400;margin:6px 0">Reach for a bandit when</h3>
         <ul class="compare">
-          <li>every visitor counts: a sale, a sign-up or a short campaign you cannot rerun</li>
-          <li>you have many variants, or keep adding new ones</li>
+          <li>every visitor or dollar counts: a sale, a sign-up, a short campaign you cannot rerun</li>
+          <li>you have many variants, price points, offers or channels, or keep adding new ones</li>
           <li>the best choice depends on who the visitor is</li>
           <li>the winner can change over time and you never want to stop learning</li>
         </ul>
@@ -191,7 +239,8 @@ const pc=(x,d=1)=>(100*x).toFixed(d)+'%';
 const rnd=(a,b)=>a+Math.random()*(b-a);
 
 /* ---------- the simulation ---------- */
-// world: {K, segs:[{name,share}], rates[seg][arm]}
+// world: {K, segs:[{name,share}], rates[seg][arm], values?[arm]}
+// values: what one conversion is worth for each arm (a margin, an order value). Omitted = 1 (counting sign-ups).
 // stream: one shared list of visitors so every strategy faces exactly the same people.
 // Each visitor has a device (seg) and a "propensity" u; they sign up for arm a if u < rate.
 function makeStream(world,N){
@@ -206,6 +255,8 @@ const BUCKETS=50;
 // policy: 'split' | 'ship' | 'ts' | 'tsseg'; testN: visitors in the test (for 'ship')
 function runPolicy(world,stream,policy,testN){
   const {K,rates}=world, S=world.segs.length, N=stream.N;
+  const V=Array.from({length:K},(_,a)=>world.values?world.values[a]:1);
+  const bestS=rates.map(r=>Math.max(...r.map((p,a)=>p*V[a])));
   const rows=policy==='tsseg'?S:1;
   const succ=Array.from({length:rows},()=>new Float64Array(K)), fail=Array.from({length:rows},()=>new Float64Array(K));
   const shown=Array.from({length:S},()=>new Float64Array(K)), conv=Array.from({length:S},()=>new Float64Array(K));
@@ -221,36 +272,41 @@ function runPolicy(world,stream,policy,testN){
         if(shipped<0){ // the test just ended: pick the best observed rate, for everyone
           let n=new Float64Array(K), c=new Float64Array(K);
           for(let ss=0;ss<S;ss++)for(let a=0;a<K;a++){n[a]+=shown[ss][a];c[a]+=conv[ss][a];}
-          let bv=-1; for(let a=0;a<K;a++){const v=n[a]?c[a]/n[a]:0; if(v>bv){bv=v;shipped=a;}}
+          let bv=-1; for(let a=0;a<K;a++){const v=n[a]?c[a]/n[a]*V[a]:0; if(v>bv){bv=v;shipped=a;}}
           testStats={n,c};
         }
         arm=shipped;
       }
     } else {
       const r=policy==='tsseg'?s:0; let bv=-1;
-      for(let a=0;a<K;a++){const v=betaFast(1+succ[r][a],1+fail[r][a]); if(v>bv){bv=v;arm=a;}}
+      // Thompson sampling: draw a plausible conversion rate for each arm, weight it by what a conversion is worth
+      for(let a=0;a<K;a++){const v=betaFast(1+succ[r][a],1+fail[r][a])*V[a]; if(v>bv){bv=v;arm=a;}}
     }
     const y=stream.u[t]<rates[s][arm];
     if(policy==='ts'||policy==='tsseg'){const r=policy==='tsseg'?s:0; if(y)succ[r][arm]++; else fail[r][arm]++;}
-    shown[s][arm]++; if(y){conv[s][arm]++;total++;}
-    cum+=Math.max(...rates[s])-rates[s][arm]; regret[t+1]=cum;
+    shown[s][arm]++; if(y){conv[s][arm]++;total+=V[arm];}
+    cum+=bestS[s]-rates[s][arm]*V[arm]; regret[t+1]=cum;
     share[arm][Math.min(BUCKETS-1,Math.floor(t/bsize))]++;
   }
   for(let a=0;a<K;a++)for(let b=0;b<BUCKETS;b++)share[a][b]/=bsize;
   if(policy==='ship'&&!testStats){ // test covered all traffic
     let n=new Float64Array(K), c=new Float64Array(K);
     for(let ss=0;ss<S;ss++)for(let a=0;a<K;a++){n[a]+=shown[ss][a];c[a]+=conv[ss][a];}
-    let bv=-1; for(let a=0;a<K;a++){const v=n[a]?c[a]/n[a]:0; if(v>bv){bv=v;shipped=a;}}
+    let bv=-1; for(let a=0;a<K;a++){const v=n[a]?c[a]/n[a]*V[a]:0; if(v>bv){bv=v;shipped=a;}}
     testStats={n,c};
   }
   return {regret,total,shown,conv,share,shipped,testStats};
 }
-function expectedBest(world,stream){let e=0;for(let t=0;t<stream.N;t++)e+=Math.max(...world.rates[stream.seg[t]]);return e;}
+function expectedBest(world,stream){
+  const V=a=>world.values?world.values[a]:1, b=world.rates.map(r=>Math.max(...r.map((p,a)=>p*V(a))));
+  let e=0;for(let t=0;t<stream.N;t++)e+=b[stream.seg[t]];return e;}
 // best arm overall (traffic-weighted across segments)
 function overallRates(world){return Array.from({length:world.K},(_,a)=>world.segs.reduce((t,s,i)=>t+s.share*world.rates[i][a],0));}
 
 // Average final regret over many fresh visitor streams, computed in small chunks so the page stays responsive.
-function averageRuns(world,N,policies,testN,el,done){
+// opts: {unit:'sign-ups lost', f:formatter, labels:{policy:label}}
+function averageRuns(world,N,policies,testN,el,done,opts={}){
+  const unit=opts.unit||'sign-ups lost', f=opts.f||fmt;
   const runs=N>=50000?40:N>=20000?60:100, sums=Object.fromEntries(policies.map(p=>[p,0]));
   let i=0, beat=0;
   el.textContent=`Averaging over ${runs} more simulated runs…`;
@@ -263,9 +319,9 @@ function averageRuns(world,N,policies,testN,el,done){
     }
     if(i<runs){el.textContent=`Averaging over ${runs} more simulated runs… ${i}/${runs}`;setTimeout(chunk,0);return;}
     const avg=Object.fromEntries(policies.map(p=>[p,sums[p]/runs]));
-    el.innerHTML=`Averaged over ${runs} fresh runs with the same hidden rates, sign-ups lost: `
-      +policies.map(p=>`${POL[p][0]} <b>${fmt(avg[p])}</b>`).join(', ')+'.'
-      +(policies.includes('ship')&&policies.includes('ts')?` The bandit lost fewer sign-ups than test-then-ship in <b>${Math.round(100*beat/runs)}%</b> of runs.`
+    el.innerHTML=`Averaged over ${runs} fresh runs with the same hidden rates, ${unit}: `
+      +policies.map(p=>`${polLabel(p,opts.labels)} <b>${f(avg[p])}</b>`).join(', ')+'.'
+      +(policies.includes('ship')&&policies.includes('ts')?` The bandit lost less than test-then-ship in <b>${Math.round(100*beat/runs)}%</b> of runs.`
         +(beat/runs<0.5&&avg.ts<avg.ship?' A well-timed test often wins a single run, but now and then it ships the wrong variant and loses big, so on average the bandit still comes out ahead, without anyone having to pick a test length.':'')
         +(avg.ts>avg.ship?' Here a test of this length happened to be well tuned for these rates; the bandit got close without being told how long to explore.':'')
         +' A single run is partly luck, so this average is the fairer comparison.':'');
@@ -274,10 +330,12 @@ function averageRuns(world,N,policies,testN,el,done){
 }
 
 /* ---------- shared rendering ---------- */
-function legend(el,policies){el.innerHTML=policies.map(p=>`<span><i style="border-color:${POL[p][1]};${POL[p][2]?'border-top-style:dashed':''}"></i>${POL[p][0]}</span>`).join('');}
-function regretChart(svg,res,policies,N){BFD.drawLineChart(svg,policies.map(p=>[res[p].regret,...POL[p].slice(1)]),{xmax:N,xlabel:'visitors',ylabel:'sign-ups lost (expected)'});}
-function shareChart(svg,legEl,share,world,labels){
-  BFD.drawShareChart(svg,share,COL,{xmax:STATE.lastN,xlabel:'visitors'});
+const polLabel=(p,L)=>(L&&L[p])||POL[p][0];
+function legend(el,policies,L){el.innerHTML=policies.map(p=>`<span><i style="border-color:${POL[p][1]};${POL[p][2]?'border-top-style:dashed':''}"></i>${polLabel(p,L)}</span>`).join('');}
+// opts: {xlabel, ylabel, xfmt, yfmt}
+function regretChart(svg,res,policies,N,opts={}){BFD.drawLineChart(svg,policies.map(p=>[res[p].regret,...POL[p].slice(1)]),{xmax:N,xlabel:'visitors',ylabel:'sign-ups lost (expected)',...opts});}
+function shareChart(svg,legEl,share,world,labels,opts={}){
+  BFD.drawShareChart(svg,share,COL,{xmax:STATE.lastN,xlabel:'visitors',...opts});
   legEl.innerHTML=labels.map((l,a)=>`<span><i class="sw" style="background:${COL[a]}"></i>${l}</span>`).join('');
 }
 function variantCards(el,labels,extra){
@@ -421,6 +479,125 @@ function runStep4(){
   const btn=$('s4-run'); busy(btn,true);
   averageRuns(W4,N,pols,testN,$('s4-avg'),()=>busy(btn,false));
 }
+
+/* ---------- generic lab for parts 2-4 ---------- */
+const money=x=>(x<0?'-$':'$')+Math.round(Math.abs(x)).toLocaleString();
+// cfg: id, nLabel, Ns:[[value,label]], N (default), testFrac, unit ('profit lost'), noun (what a pull is: 'visitors'),
+//      xlabel, xfmt?, labels:{split,ship,ts}, armLabel(a), world() -> world with values,
+//      truthHead:[...], truthRow(world,a) -> [...cells], take(world,res,N,bi) -> html
+function makeLab(cfg){
+  const id=cfg.id, el=$(id), q=k=>$(`${id}-${k}`);
+  el.innerHTML=`<div class="variants" id="${id}-variants"></div>
+    <div class="bar"><label for="${id}-n">${cfg.nLabel}</label>
+      <select id="${id}-n">${cfg.Ns.map(([v,l])=>`<option value="${v}" ${v===cfg.N?'selected':''}>${l}</option>`).join('')}</select>
+      <button class="btn-go" id="${id}-run">Run all three</button><button class="btn-plain" id="${id}-new">New hidden rates</button></div>
+    <div class="out hidden" id="${id}-out">
+      <div class="totals" id="${id}-totals"></div>
+      <h3>${cfg.unit[0].toUpperCase()+cfg.unit.slice(1)} along the way</h3>
+      <p class="sub">Expected ${cfg.unit.replace(' lost','')} given up compared with always picking the truly best option.</p>
+      <div class="legend" id="${id}-legend"></div>
+      <svg class="chart" id="${id}-chart" viewBox="0 0 720 300" role="img" aria-label="Cumulative ${cfg.unit} for each strategy"></svg>
+      <h3>Where the bandit sent the ${cfg.noun}</h3>
+      <div class="legend" id="${id}-share-legend"></div>
+      <svg class="chart" id="${id}-share" viewBox="0 0 720 220" role="img" aria-label="Bandit share by option over time"></svg>
+      <h3>The hidden truth</h3>
+      <table id="${id}-truth"></table>
+      <p class="avg" id="${id}-avg"></p>
+      <p class="takeaway" id="${id}-take"></p>
+    </div>`;
+  let W=null;
+  function fresh(){
+    W=cfg.world();
+    q('variants').innerHTML=Array.from({length:W.K},(_,a)=>`<div class="variant" style="border-top-color:${COL[a]}"><b>${cfg.armLabel(a)}</b><span>${cfg.armSub?cfg.armSub(W,a):'rate: <b>hidden</b>'}</span></div>`).join('');
+    q('out').classList.add('hidden');
+  }
+  function run(){
+    const N=+q('n').value, testN=Math.round(N*cfg.testFrac); STATE.lastN=N;
+    const st=makeStream(W,N), pols=['split','ship','ts'];
+    const res={split:runPolicy(W,st,'split'),ship:runPolicy(W,st,'ship',testN),ts:runPolicy(W,st,'ts')};
+    const ev=W.rates[0].map((p,a)=>p*W.values[a]), bi=ev.indexOf(Math.max(...ev)), best=expectedBest(W,st);
+    totals(q('totals'),[[money(best),`expected ${cfg.reward} if you always picked the best option`]]
+      .concat(pols.map(p=>[money(res[p].regret[N]),`${cfg.unit}: ${polLabel(p,cfg.labels)}`])));
+    const copts={xlabel:cfg.xlabel,ylabel:`${cfg.unit} (expected)`,xfmt:cfg.xfmt,yfmt:v=>v>=1e6?'$'+(v/1e6).toFixed(1)+'M':v>=1e4?'$'+Math.round(v/1e3)+'k':'$'+Math.round(v).toLocaleString()};
+    legend(q('legend'),pols,cfg.labels); regretChart(q('chart'),res,pols,N,copts);
+    shareChart(q('share'),q('share-legend'),res.ts.share,W,Array.from({length:W.K},(_,a)=>cfg.armLabel(a)),{xlabel:cfg.xlabel,xfmt:cfg.xfmt});
+    q('truth').innerHTML='<tr>'+cfg.truthHead.map(h=>`<th>${h}</th>`).join('')+`<th>Bandit's share</th><th>Test picked</th></tr>`
+      +Array.from({length:W.K},(_,a)=>`<tr class="${a===bi?'':''}"><td style="color:${COL[a]};font-family:var(--display)">${cfg.armLabel(a)}</td>`
+        +cfg.truthRow(W,a).map((c,i,arr)=>`<td class="${a===bi&&i===arr.length-1?'best':''}">${c}</td>`).join('')
+        +`<td>${pc(res.ts.shown[0][a]/N,0)}</td><td>${a===res.ship.shipped?'✓':''}</td></tr>`).join('');
+    q('take').innerHTML=cfg.take(W,res,N,bi);
+    q('out').classList.remove('hidden');
+    const btn=q('run'); busy(btn,true);
+    averageRuns(W,N,pols,testN,q('avg'),()=>busy(btn,false),{unit:cfg.unit,f:money,labels:cfg.labels});
+  }
+  q('run').addEventListener('click',run);
+  q('new').addEventListener('click',fresh);
+  fresh();
+}
+
+/* ---------- Part 2: pricing ---------- */
+const PRICES=[9,12,15,19,24], UNIT_COST=5;
+makeLab({
+  id:'lab-pricing', nLabel:'Visitors', Ns:[[10000,'10,000'],[30000,'30,000'],[60000,'60,000']], N:30000, testFrac:0.2,
+  unit:'profit lost', reward:'profit', noun:'visitors', xlabel:'visitors',
+  labels:{split:'Even split across prices, never stops',ship:'Price test on the first 20%, then pick one',ts:'Bandit (conversion × margin)'},
+  armLabel:a=>`$${PRICES[a]}/mo`,
+  armSub:(W,a)=>`margin $${PRICES[a]-UNIT_COST} · conversion <b>hidden</b>`,
+  world(){
+    // a demand curve: conversion falls exponentially with price; k sets how price-sensitive buyers are
+    const base=rnd(0.07,0.11), k=rnd(0.06,0.13);
+    return {K:5,segs:[{name:'All',share:1}],rates:[PRICES.map(p=>base*Math.exp(-k*(p-PRICES[0]))*rnd(0.95,1.05))],values:PRICES.map(p=>p-UNIT_COST)};
+  },
+  truthHead:['Price','Conversion rate','Margin per sale','Profit per visitor'],
+  truthRow:(W,a)=>[pc(W.rates[0][a],2),'$'+W.values[a],'$'+(W.rates[0][a]*W.values[a]).toFixed(3)],
+  take:(W,res,N,bi)=>{
+    const r=W.rates[0], lo=r.indexOf(Math.max(...r));
+    return `The best price was <b>$${PRICES[bi]}</b>. `+(lo!==bi?`The cheapest price had the highest conversion rate (${pc(r[lo],1)}), but its thin margin made it less profitable: maximising conversions and maximising profit are different goals. `:'')
+      +`Because every price is scored on conversion × margin, the bandit quickly stops charging prices that cannot be the most profitable, even before it knows their conversion rate precisely. The test that picks one price after 20% of traffic is good when the profit gaps are large and risky when two prices are close.`;
+  },
+});
+
+/* ---------- Part 3: promotions ---------- */
+const DISCOUNTS=[0,0.1,0.2,0.3,0.4], BASKET=60, MARGIN=24;
+makeLab({
+  id:'lab-promo', nLabel:'Shoppers', Ns:[[10000,'10,000'],[30000,'30,000'],[60000,'60,000']], N:30000, testFrac:0.2,
+  unit:'profit lost', reward:'profit', noun:'shoppers', xlabel:'shoppers',
+  labels:{split:'Even split across offers, never stops',ship:'Offer test on the first 20%, then pick one',ts:'Bandit (redemption × profit)'},
+  armLabel:a=>DISCOUNTS[a]?`${DISCOUNTS[a]*100}% off`:'No discount',
+  armSub:(W,a)=>`profit per order $${W.values[a]} · redemption <b>hidden</b>`,
+  world(){
+    // every 10 points of discount lifts redemptions by a hidden fraction s of the base rate
+    const base=rnd(0.04,0.06), s=rnd(0.3,1.3);
+    return {K:5,segs:[{name:'All',share:1}],rates:[DISCOUNTS.map(d=>base*(1+s*d*10)*rnd(0.95,1.05))],values:DISCOUNTS.map(d=>MARGIN-BASKET*d)};
+  },
+  truthHead:['Offer','Redemption rate','Profit per order','Profit per shopper'],
+  truthRow:(W,a)=>[pc(W.rates[0][a],2),'$'+W.values[a],'$'+(W.rates[0][a]*W.values[a]).toFixed(3)],
+  take:(W,res,N,bi)=>
+    `The most profitable offer was <b>${bi?DISCOUNTS[bi]*100+'% off':'no discount at all'}</b>. The 40% offer had the most redemptions and earned nothing, which is why the bandit scores every offer on redemption × profit per order, not on redemptions alone. `
+    +`It drops the deep discounts early, since even a high redemption rate cannot make up for a margin near zero, and spends its exploring on the offers that are close.`,
+});
+
+/* ---------- Part 4: budget ---------- */
+const CHANNELS=['Search','Social','Email','Display','Video','Affiliate'];
+const kfmt=t=>{const d=t*100; return d>=1e6?'$'+(d/1e6).toFixed(d%1e6?1:0)+'M':d?'$'+Math.round(d/1e3)+'k':'$0';};
+makeLab({
+  id:'lab-budget', nLabel:'Budget', Ns:[[5000,'$500k'],[10000,'$1M'],[20000,'$2M']], N:10000, testFrac:0.25,
+  unit:'revenue lost', reward:'revenue', noun:'budget', xlabel:'budget spent', xfmt:kfmt,
+  labels:{split:'Even split across channels',ship:'Test for a quarter, then all-in on one',ts:'Bandit (Thompson sampling)'},
+  armLabel:a=>CHANNELS[a],
+  armSub:(W,a)=>`avg order $${W.values[a]} · return <b>hidden</b>`,
+  world(){
+    const aov=CHANNELS.map(()=>Math.round(rnd(80,240)/5)*5);
+    return {K:6,segs:[{name:'All',share:1}],rates:[CHANNELS.map(()=>rnd(0.25,0.75))],values:aov};
+  },
+  truthHead:['Channel','Customers per $100','Average order','Return on $1 spent'],
+  truthRow:(W,a)=>[W.rates[0][a].toFixed(2),'$'+W.values[a],'$'+(W.rates[0][a]*W.values[a]/100).toFixed(2)],
+  take:(W,res,N,bi)=>{
+    const ev=W.rates[0].map((p,a)=>p*W.values[a]/100), sorted=[...ev].sort((x,y)=>y-x);
+    return `<b>${CHANNELS[bi]}</b> returned the most, about $${sorted[0].toFixed(2)} per dollar, against $${sorted[1].toFixed(2)} for the runner-up. `
+      +`The even split kept funding the weakest channel all year. The bandit moved money toward the best channels within the first few blocks of spend while still checking the others now and then, which matters in real life because channel performance shifts with seasons and competition.`;
+  },
+});
 
 /* ---------- wiring ---------- */
 $('s1-run').addEventListener('click',()=>{runStep1();$('s2-out').classList.add('hidden');});

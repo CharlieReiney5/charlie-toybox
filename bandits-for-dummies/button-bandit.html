@@ -423,7 +423,7 @@ function finish(){
       `The better option was <b>${NAMES[bi]}</b>: ${p[bi].toFixed(2)} per press on average versus ${p[1-bi].toFixed(2)}. ${verdict} `
       +`A 50/50 A/B test sends half of all presses to the worse option no matter what it has already seen, so its regret grows in a straight line: about ${(gap/2).toFixed(2)} per press, ${(S.N*gap/2).toFixed(1)} over this game. `
       +`The bandit starts out like an A/B test, but as evidence piles up it sends more presses to the option that is winning, so its regret curve bends and flattens. A bandit is an A/B test that acts on what it learns while it is still running. `
-      +`Run a longer game (try 500 presses with the A/B test button) and the gap between the two lines keeps growing. <a href="website.html">See the same idea on a website →</a>`;
+      +`Run a longer game (try 500 presses with the A/B test button) and the gap between the two lines keeps growing. <a href="marketing.html">See the same idea on a website →</a>`;
   } else if(CTX){
     const ctxBot=avgSim('ctx');
     $('totals').innerHTML=

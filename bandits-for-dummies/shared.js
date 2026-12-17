@@ -22,19 +22,21 @@
 
   /* ---------- line chart ---------- */
   // series: [[values, color, dashed?], ...] drawn in order (last on top). values[t] for t = 0..xmax.
-  // opts: {xmax, xlabel, ylabel, ymax?, percent?}
+  // opts: {xmax, xlabel, ylabel, ymax?, ymin?, percent?, xfmt?, yfmt?}  xfmt/yfmt format axis ticks
   function drawLineChart(svg, series, opts){
     const W=720,H=300,L=50,R=14,T=14,B=34, N=opts.xmax;
-    const ymax=opts.ymax ?? Math.max(0.1,...series.flatMap(s=>Array.from(s[0])))*1.08;
-    const X=t=>L+(W-L-R)*t/N, Y=v=>H-B-(H-T-B)*v/ymax;
+    const ymin=opts.ymin ?? 0;
+    const ymax=opts.ymax ?? ymin+Math.max(0.1,...series.flatMap(s=>Array.from(s[0],v=>v-ymin)))*1.08;
+    const X=t=>L+(W-L-R)*t/N, Y=v=>H-B-(H-T-B)*(v-ymin)/(ymax-ymin);
+    const xf=opts.xfmt||(t=>Math.round(t).toLocaleString());
     const step=Math.max(1,Math.floor(N/360));   // at most ~360 points per line
     const pts=arr=>{let o=[];for(let t=0;t<=N;t+=step)o.push(`${X(t).toFixed(1)},${Y(arr[t]).toFixed(1)}`);
       if(N%step)o.push(`${X(N).toFixed(1)},${Y(arr[N]).toFixed(1)}`);return o.join(' ');};
     const line=(arr,col,dash)=>`<polyline fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" ${dash?'stroke-dasharray="6 5"':''} points="${pts(arr)}"/>`;
-    const fmt=v=>opts.percent?Math.round(100*v)+'%':ymax<10?v.toFixed(1):Math.round(v).toLocaleString();
+    const fmt=opts.yfmt||(v=>opts.percent?Math.round(100*v)+'%':ymax<10?v.toFixed(1):Math.round(v).toLocaleString());
     let g='';
-    for(let i=0;i<=4;i++){const v=ymax*i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#d6dde9"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#5d6980">${fmt(v)}</text>`;}
-    for(let i=0;i<=4;i++){const t=N*i/4;g+=`<text x="${X(t)}" y="${H-14}" text-anchor="middle" font-size="11" fill="#5d6980">${Math.round(t).toLocaleString()}</text>`;}
+    for(let i=0;i<=4;i++){const v=ymin+(ymax-ymin)*i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#d6dde9"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#5d6980">${fmt(v)}</text>`;}
+    for(let i=0;i<=4;i++){const t=N*i/4;g+=`<text x="${X(t)}" y="${H-14}" text-anchor="middle" font-size="11" fill="#5d6980">${xf(t)}</text>`;}
     g+=`<text x="${(L+W-R)/2}" y="${H-1}" text-anchor="middle" font-size="11" fill="#5d6980">${opts.xlabel}</text>`;
     g+=`<text transform="translate(12 ${(H-B+T)/2}) rotate(-90)" text-anchor="middle" font-size="11" fill="#5d6980">${opts.ylabel}</text>`;
     svg.innerHTML=g+series.map(([v,c,d])=>line(v,c,d)).join('');
@@ -53,7 +55,7 @@
       base=top;
     });
     for(let i=0;i<=4;i++){const v=i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#fff" stroke-opacity=".6"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#5d6980">${i*25}%</text>`;}
-    for(let i=0;i<=4;i++){g+=`<text x="${L+(W-L-R)*i/4}" y="${H-14}" text-anchor="middle" font-size="11" fill="#5d6980">${Math.round(opts.xmax*i/4).toLocaleString()}</text>`;}
+    for(let i=0;i<=4;i++){g+=`<text x="${L+(W-L-R)*i/4}" y="${H-14}" text-anchor="middle" font-size="11" fill="#5d6980">${(opts.xfmt||(t=>Math.round(t).toLocaleString()))(opts.xmax*i/4)}</text>`;}
     g+=`<text x="${(L+W-R)/2}" y="${H-1}" text-anchor="middle" font-size="11" fill="#5d6980">${opts.xlabel}</text>`;
     g+=`<text transform="translate(12 ${(H-B+T)/2}) rotate(-90)" text-anchor="middle" font-size="11" fill="#5d6980">share of traffic</text>`;
     svg.innerHTML=g;
