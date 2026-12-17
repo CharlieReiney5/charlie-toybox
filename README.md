@@ -10,7 +10,9 @@ To start, open `bandits-for-dummies/index.html` in a browser. It is a menu that 
 |---|---|
 | `index.html` | Menu of modules |
 | `button-bandit.html` | Button Bandit, the game |
-| `website.html` | Website optimization: from A/B tests to bandits |
+| `marketing.html` | Digital marketing: website/CX testing, pricing, promotions, budget allocation |
+| `clinical.html` | Clinical trials: adaptive allocation, ethics, Thompson sampling's origins |
+| `routing.html` | Server and network routing: costs and changing conditions |
 | `shared.js`, `shared.css` | Code and styles every module reuses |
 
 ## Button Bandit
@@ -44,21 +46,44 @@ Add `?mode=fixed` or `?mode=ctx` to the URL to open a level directly.
 
 While playing, the stats panel shows each button's presses, share of presses, total, mean, standard deviation and a payout histogram. In the intro it also counts coin-flip presses. Contextual mode adds a per-number notes grid, and every mode keeps a press-by-press history.
 
-## Website optimization module
+## Digital marketing module
 
-`website.html` uses a website that wants more sign-ups to build from A/B testing up to bandits. Each variant has a hidden sign-up rate, and every strategy is run on the same simulated visitors so the comparison is fair.
+`marketing.html` builds from A/B testing up to bandits, then applies the same idea across marketing. Every strategy in a run faces the same simulated visitors, so the comparison is fair, and each section also averages many fresh runs, since a single run is partly luck.
+
+**Part 1, website and CX testing**
 
 1. **The classic A/B test.** Two headlines. Choose the traffic and how much of it to test on, then see the test results with 95% intervals, a significance test, which headline was shipped, and the sign-ups lost along the way.
 2. **Let a bandit route the traffic.** The same visitors run through a never-ending 50/50 test, test-then-ship, and Thompson sampling, with a chart of where the bandit sent traffic over time.
 3. **More than two variants.** 3–6 call-to-action buttons: an even A/B/n split gets worse with every variant, while the bandit drops weak ones early.
 4. **Different visitors, different winners.** Mobile and desktop visitors prefer different layouts. A contextual bandit that uses the device beats both a single shipped winner and a bandit that ignores the device.
 
-Each step also averages many fresh runs, since a single run is partly luck. A wrap-up covers when a bandit is the better tool and when an A/B test still makes sense.
+**Part 2, dynamic pricing.** Five price points, each with a hidden conversion rate on a demand curve. The reward is profit (conversion × margin), not a 0/1 conversion, so the cheapest price with the most conversions is usually not the best.
 
-## More application modules (planned)
+**Part 3, promotions and discounts.** Discount depths from 0% to 40%. Deeper discounts are redeemed more often but each redemption earns less; the bandit scores offers on redemption × profit.
 
-Website optimization is the first of several real-world modules. Two or three more are planned, for example recommendations and content ranking, pricing and promotions, or adaptive clinical trials. To add one:
+**Part 4, budget allocation across channels.** Six channels with hidden returns. Each $100 block of spend is a pull; the bandit shifts budget toward the channels with the best return, compared with an even split and with "test for a quarter, then all-in".
+
+A wrap-up covers when a bandit is the better tool and when an A/B test still makes sense. The text notes what the simulation leaves out (price fairness rules, pulled-forward demand, channel saturation and attribution).
+
+## Clinical trials module
+
+`clinical.html` compares a fixed 1:1 randomized trial with adaptive (Thompson) randomization on the same simulated patients. The adaptive design uses a 20-patient burn-in and keeps allocation between 10% and 90%.
+
+1. **Run a trial.** Choose the number of patients and the truth (new treatment better, no difference, or worse). It shows patients and recoveries per arm, the final test, regret counted in patients, and the allocation probability over time.
+2. **A thousand trials.** Average patients on the worse treatment, recoveries, and power (or the false-positive rate when there is no difference). Adaptive allocation puts fewer patients on the worse arm but usually loses some power.
+3. **The ethics of exploration.** Individual versus collective ethics, equipoise, drift and bias, delayed outcomes, and the ECMO trial as a cautionary example, plus platform trials and regulatory guidance.
+4. **Where Thompson sampling came from.** Thompson's 1933 *Biometrika* paper, which framed the problem as allocating patients between two treatments, and its revival in online advertising. References are listed on the page.
+
+It is a teaching simulation, not medical or statistical advice, and the page says so.
+
+## Server and network routing module
+
+`routing.html` sends requests down four routes whose latency changes over time: a sudden outage and recovery, gradual load cycles, both, or nothing (a control). Each route also has a cost, and the score is latency + cost weight × cost, so a slower but cheaper route can be the right choice.
+
+It compares measure-once-then-pin, a plain Thompson-sampling bandit that remembers everything, a discounted bandit (γ = 0.995) and a sliding-window bandit (last 1,000 requests). Charts show each route's true score over time, cumulative regret, and where the plain and discounted bandits sent traffic. The lesson: a bandit that never forgets gets stuck, especially when an unused route gets better, and forgetting has a small price when nothing changes.
+
+## Adding a module
 
 1. Create `bandits-for-dummies/<module>.html`, loading `shared.css` and `shared.js`.
-2. Reuse `BFD.betaSample` / `BFD.betaFast` for Thompson sampling and `BFD.drawLineChart` / `BFD.drawShareChart` for regret and traffic-share charts.
-3. Replace the "Coming soon" card in `index.html` with a link to it.
+2. Reuse `BFD.betaSample` / `BFD.betaFast` for Thompson sampling and `BFD.drawLineChart` / `BFD.drawShareChart` for regret and traffic-share charts (both take `xfmt` / `yfmt` to format axis ticks).
+3. Add a card for it to `index.html`.
