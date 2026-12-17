@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Server and network routing: bandits when the world changes</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 22px 26px;margin:0 0 26px}
+  .step h2{font-size:24px}
+  .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 2px}
+  .prose{max-width:68ch}
+  .prose p{margin:0 0 10px}
+  .prose ul{margin:0 0 10px;padding-left:20px}
+  .prose li{margin-bottom:6px}
+  .variants{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 16px}
+  .variant{border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:150px;background:var(--panel);border-top:5px solid}
+  .variant b{display:block;font-family:var(--display);font-size:14px}
+  .variant span{font-size:13px;color:var(--muted)}
+  .out{margin-top:18px}
+  .out h3{font-family:var(--display);font-weight:400;font-size:17px;margin:18px 0 6px}
+  .avg{font-size:14px;color:var(--muted);max-width:68ch;margin:10px 0 0}
+  td:first-child,th:first-child{text-align:left}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="crumb"><a href="index.html">← All modules</a></p>
+  <h1>Server and network routing: when the best choice keeps changing</h1>
+  <p class="lede">Every request your service sends can go to one of several servers or network routes. Some are faster, some are cheaper, and their speed changes with load, outages and time of day. This module shows what happens to a bandit when the world does not hold still, and how two small changes, forgetting old data and weighing cost against speed, fix it.</p>
+
+  <section class="step">
+    <p class="kicker">The setup</p>
+    <h2>Four routes, one budget for patience</h2>
+    <div class="prose">
+      <p>Each request goes down one of four routes. Every route has a true average latency that changes over time, and each request sees that latency plus random jitter. Routes also cost different amounts, for example a premium transit provider or a cloud region with higher egress fees.</p>
+      <p>The score of a request is <b>latency + cost weight × cost</b>, and lower is better. The cost weight says how many milliseconds of latency you would accept to save $1 per 1,000 requests. With a weight of 0 only speed matters; with a high weight a slower but cheaper route can be the right call.</p>
+      <p>All strategies use Thompson sampling for a noisy average: each request, draw a plausible average score for every route from what has been seen, and use the route with the lowest draw. They differ only in which observations they remember:</p>
+      <ul>
+        <li><b>Plain bandit</b>: remembers everything, equally. Perfect when nothing changes.</li>
+        <li><b>Discounted bandit</b>: every observation counts a little less each step (discount factor 0.995), so old evidence fades. Routes it has not tried lately become uncertain again and get re-checked.</li>
+        <li><b>Sliding-window bandit</b>: only remembers the last 1,000 requests.</li>
+        <li><b>Measure once, then pin</b>: tries every route evenly for the first 5% of requests, then sends everything to the best one. This is how many static configurations behave.</li>
+      </ul>
+    </div>
+    <div class="variants" id="routes"></div>
+    <div class="bar">
+      <label for="scen">What happens</label>
+      <select id="scen">
+        <option value="sudden" selected>Sudden change (an outage, then a recovery)</option>
+        <option value="drift">Gradual drift (load moves through the day)</option>
+        <option value="both">Both</option>
+        <option value="steady">Nothing changes (control)</option>
+      </select>
+      <label for="lam">Cost weight</label>
+      <select id="lam"><option value="0">0 ms per $ (speed only)</option><option value="20" selected>20 ms per $</option><option value="60">60 ms per $ (cost-sensitive)</option></select>
+      <label for="n">Requests</label>
+      <select id="n"><option value="5000">5,000</option><option value="20000" selected>20,000</option><option value="50000">50,000</option></select>
+      <button class="btn-go" id="run">Run</button>
+      <button class="btn-plain" id="new">New routes</button>
+    </div>
+    <div class="out hidden" id="out">
+      <h3>The true score of each route over time</h3>
+      <p class="sub">Average latency plus the cost penalty, before jitter. The lowest line at any moment is the best route right then.</p>
+      <div class="legend" id="leg-routes"></div>
+      <svg class="chart" id="chart-routes" viewBox="0 0 720 300" role="img" aria-label="True score of each route over time"></svg>
+      <h3>Regret: extra milliseconds-equivalent paid versus always using the best route</h3>
+      <div class="legend" id="leg-reg"></div>
+      <svg class="chart" id="chart-reg" viewBox="0 0 720 300" role="img" aria-label="Cumulative regret for each strategy"></svg>
+      <div class="totals" id="totals"></div>
+      <h3>Where the plain bandit sent traffic</h3>
+      <svg class="chart" id="share-plain" viewBox="0 0 720 220" role="img" aria-label="Plain bandit traffic share by route"></svg>
+      <h3>Where the discounted bandit sent traffic</h3>
+      <svg class="chart" id="share-disc" viewBox="0 0 720 220" role="img" aria-label="Discounted bandit traffic share by route"></svg>
+      <div class="legend" id="leg-share"></div>
+      <p class="avg" id="avg"></p>
+      <p class="takeaway" id="take"></p>
+    </div>
+  </section>
+
+  <section class="step">
+    <p class="kicker">Takeaways</p>
+    <h2>Forget on purpose, and price in the cost</h2>
+    <div class="prose">
+      <p><b>A bandit that never forgets gets stuck.</b> After thousands of requests, its estimate for the current favourite is built on a long history, so it takes a long run of bad results to move. Worse, it stops trying the other routes, so it may never notice that one of them got faster. Its confidence was earned in a world that no longer exists.</p>
+      <p><b>Forgetting is a dial, not a switch.</b> Forget too fast and every estimate rests on a handful of noisy requests, so the bandit wastes traffic on routes that only looked good by chance. Forget too slowly and it reacts late. Try the "Nothing changes" control: there, the plain bandit is the best choice and forgetting only costs a little.</p>
+      <p><b>The reward is whatever you say it is.</b> Folding cost into the score lets one bandit balance speed against money. Change the cost weight and the "best" route changes with it.</p>
+      <p class="sub">In production, request routing is usually handled by load balancers using rules like least-connections or "power of two choices", by health checks, and by latency-based DNS. Bandit-style routing has been studied for server selection, CDN and path selection, and it is a natural fit wherever measurements are noisy and conditions shift. As with every module here, the simulation is deliberately simple.</p>
+    </div>
+  </section>
+</div>
+
+<script src="shared.js"></script>
+<script>
+const {randn}=BFD;
+const $=id=>document.getElementById(id);
+const COL=['#2f6fed','#f2a900','#1fa56b','#c43c8c'];
+const ROUTES=['Premium transit','Cloud region East','Cloud region West','Budget provider'];
+const POL={
+  pin:  ['Measure once, then pin','#e4572e',true],
+  plain:['Plain bandit (remembers everything)','#8a94a6',false],
+  disc: ['Discounted bandit (γ = 0.995)','#1fa56b',false],
+  win:  ['Sliding-window bandit (last 1,000)','#7a4fd6',false],
+};
+const POLS=['pin','plain','disc','win'];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const JITTER=0.25;       // each request's latency is the route's average times a lognormal factor
+const GAMMA=0.995, WINDOW=1000;
+
+let R=null;  // the routes: base latency (ms), cost ($ per 1,000 requests), drift phases
+function newRoutes(){
+  // premium is fast and pricey; budget is cheap and slow; the cloud regions sit in between
+  R={base:[rnd(55,75),rnd(75,100),rnd(80,110),rnd(120,150)],cost:[3,1.5,1.2,0.4],
+     phase:Array.from({length:4},()=>rnd(0,2*Math.PI)), amp:[rnd(15,30),rnd(25,45),rnd(25,45),rnd(10,25)]};
+  $('routes').innerHTML=ROUTES.map((r,a)=>`<div class="variant" style="border-top-color:${COL[a]}"><b>${r}</b><span>about ${Math.round(R.base[a])} ms at the start · $${R.cost[a].toFixed(2)} per 1,000</span></div>`).join('');
+  $('out').classList.add('hidden');
+}
+// true mean latency of route a at step t of N
+function latency(a,t,N,scen){
+  let m=R.base[a];
+  if(scen==='drift'||scen==='both') m+=R.amp[a]*Math.sin(2*Math.PI*2*t/N+R.phase[a]);   // two "days" of load cycles
+  if(scen==='sudden'||scen==='both'){
+    if(a===R.best0&&t>=N*0.3&&t<N*0.6) m+=150;                 // the favourite route has an outage
+    if(a===3&&t>=N*0.6) m-=Math.min(85,R.base[3]-30);          // the budget provider upgrades its network
+  }
+  return Math.max(10,m);
+}
+let LAM=20;
+// true score (latency + cost penalty) of every route at every step; also fixes which route is the starting favourite
+function truthTable(N,scen){
+  const start=R.base.map((b,i)=>b+R.cost[i]*LAM); R.best0=start.indexOf(Math.min(...start));
+  return Array.from({length:4},(_,a)=>{const v=new Float64Array(N+1);for(let t=0;t<=N;t++)v[t]=latency(a,Math.min(t,N-1),N,scen)+LAM*R.cost[a];return v;});
+}
+
+// One strategy over N requests. noise[t] is a shared jitter factor so every strategy sees the same luck.
+function runPolicy(pol,N,scen,truth,noise){
+  const K=4, n=new Float64Array(K), sum=new Float64Array(K), sq=new Float64Array(K);
+  const regret=new Float64Array(N+1), share=Array.from({length:K},()=>new Float64Array(50)), bs=N/50;
+  const ring=new Int32Array(WINDOW).fill(-1), ringv=new Float64Array(WINDOW);
+  let cum=0, pinned=-1, lat=0, cost=0;
+  const testN=Math.round(N*0.05);
+  for(let t=0;t<N;t++){
+    let arm=0;
+    if(pol==='pin'){
+      if(t<testN) arm=t%K;
+      else{ if(pinned<0){let bv=Infinity;for(let a=0;a<K;a++){const v=sum[a]/n[a];if(v<bv){bv=v;pinned=a;}}} arm=pinned; }
+    } else {
+      let bv=Infinity;
+      for(let a=0;a<K;a++){
+        if(n[a]<1){arm=a;bv=-Infinity;break;}            // nothing remembered about this route: try it
+        const m=sum[a]/n[a], sd=Math.sqrt(Math.max(100,sq[a]/n[a]-m*m)/n[a]);
+        const v=m+sd*randn(); if(v<bv){bv=v;arm=a;}
+      }
+    }
+    const mu=truth[arm][t]-LAM*R.cost[arm];
+    const score=mu*Math.exp(JITTER*noise[t*4+arm]-JITTER*JITTER/2)+LAM*R.cost[arm];
+    lat+=mu; cost+=R.cost[arm];
+    if(pol==='disc') for(let a=0;a<K;a++){n[a]*=GAMMA;sum[a]*=GAMMA;sq[a]*=GAMMA;}
+    if(pol==='win'){const i=t%WINDOW, old=ring[i]; if(old>=0){n[old]--;sum[old]-=ringv[i];sq[old]-=ringv[i]*ringv[i];} ring[i]=arm; ringv[i]=score;}
+    n[arm]++; sum[arm]+=score; sq[arm]+=score*score;
+    let best=Infinity; for(let a=0;a<K;a++)best=Math.min(best,truth[a][t]);
+    cum+=truth[arm][t]-best; regret[t+1]=cum;
+    share[arm][Math.min(49,Math.floor(t/bs))]++;
+  }
+  for(let a=0;a<K;a++)for(let b=0;b<50;b++)share[a][b]/=bs;
+  return {regret,share,lat:lat/N,cost:cost/N};
+}
+const makeNoise=N=>Float64Array.from({length:N*4},randn);
+
+function run(){
+  const N=+$('n').value, scen=$('scen').value; LAM=+$('lam').value;
+  const truth=truthTable(N,scen), noise=makeNoise(N);
+  const res=Object.fromEntries(POLS.map(p=>[p,runPolicy(p,N,scen,truth,noise)]));
+  const leg=(el,keys,lab,col,dash)=>el.innerHTML=keys.map(k=>`<span><i style="border-color:${col(k)};${dash(k)?'border-top-style:dashed':''}"></i>${lab(k)}</span>`).join('');
+  leg($('leg-routes'),[0,1,2,3],a=>ROUTES[a],a=>COL[a],()=>false);
+  BFD.drawLineChart($('chart-routes'),truth.map((v,a)=>[v,COL[a]]),{xmax:N,xlabel:'requests',ylabel:'score (ms + cost penalty)',ymin:0});
+  leg($('leg-reg'),POLS,p=>POL[p][0],p=>POL[p][1],p=>POL[p][2]);
+  BFD.drawLineChart($('chart-reg'),POLS.map(p=>[res[p].regret,POL[p][1],POL[p][2]]),{xmax:N,xlabel:'requests',ylabel:'cumulative regret (ms-equivalent)',yfmt:v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e4?Math.round(v/1e3)+'k':Math.round(v).toLocaleString()});
+  $('totals').innerHTML=POLS.map(p=>`<div><b>${(res[p].regret[N]/N).toFixed(1)} ms</b><span>${POL[p][0]}: extra per request<br>avg latency ${Math.round(res[p].lat)} ms · $${res[p].cost.toFixed(2)} per 1,000</span></div>`).join('');
+  BFD.drawShareChart($('share-plain'),res.plain.share,COL,{xmax:N,xlabel:'requests'});
+  BFD.drawShareChart($('share-disc'),res.disc.share,COL,{xmax:N,xlabel:'requests'});
+  $('leg-share').innerHTML=ROUTES.map((r,a)=>`<span><i class="sw" style="background:${COL[a]}"></i>${r}</span>`).join('');
+  $('take').textContent='';
+  // the takeaway quotes averages (filled in below), since one run of a bandit can be unlucky
+  const takeaway=(P,D,Wn)=>scen==='steady'
+    ? `With nothing changing, all of the plain bandit's history is still true, so on average it does best (${P.toFixed(1)} ms per request). The forgetting bandits pay a small, steady price for re-checking routes that have not changed (${D.toFixed(1)} and ${Wn.toFixed(1)}). Forgetting is insurance, and insurance has a premium. A single run of the plain bandit can still be unlucky: if it settles on the wrong route early, nothing makes it look again.`
+    : `Watch the plain bandit's traffic chart around the changes. ${scen!=='drift'?'A big outage on its favourite route is easy to spot: the bad results keep arriving on the route it is using, so even the plain bandit moves away. Improvement is the hard case. When the budget provider gets faster, the plain bandit notices late or not at all, because it stopped trying that route long ago and its old, confident estimate never gets updated. ':'As the load cycles move the best route around, it is slow to follow, because its averages mix old conditions with new ones. '}`
+      +`The discounted bandit lets old evidence fade, so it notices changes and moves traffic within a few hundred requests. On average it paid ${D.toFixed(1)} ms per request in regret against ${P.toFixed(1)} for the plain bandit. Pinning once is the simplest to run and the worst at adapting.`;
+  $('out').classList.remove('hidden');
+  // averages over fresh runs with the same routes and scenario
+  const runs=N>=50000?8:N>=20000?15:30, sums=Object.fromEntries(POLS.map(p=>[p,0])), btn=$('run'); btn.disabled=true;
+  let i=0; $('avg').textContent=`Averaging over ${runs} more runs…`;
+  (function chunk(){
+    const nz=makeNoise(N);
+    for(const p of POLS)sums[p]+=runPolicy(p,N,scen,truth,nz).regret[N];
+    i++;
+    if(i<runs){$('avg').textContent=`Averaging over ${runs} more runs… ${i}/${runs}`;setTimeout(chunk,0);return;}
+    $('avg').innerHTML=`Averaged over ${runs} runs with fresh jitter, extra ms-equivalent per request: `+POLS.map(p=>`${POL[p][0]} <b>${(sums[p]/runs/N).toFixed(1)}</b>`).join(', ')+'.';
+    const a=p=>sums[p]/runs/N; $('take').innerHTML=takeaway(a('plain'),a('disc'),a('win'));
+    btn.disabled=false;
+  })();
+}
+
+$('run').addEventListener('click',run);
+$('new').addEventListener('click',newRoutes);
+['scen','lam','n'].forEach(id=>$(id).addEventListener('change',()=>$('out').classList.add('hidden')));
+newRoutes();
+</script>
+</body>
+</html>
