@@ -1,0 +1,39 @@
+/* Shared look for every Bandits for Dummies page. Plain CSS, no build step. */
+:root{
+  --ink:#16213a; --muted:#5d6980; --line:#cfd7e4; --bg:#e9eef6; --panel:#f7f9fc;
+  --A:#2f6fed; --B:#f2a900; --C:#1fa56b; --D:#c43c8c; --tie:#ffe08a;
+  --display:"Arial Rounded MT Bold","Avenir Next Rounded","Nunito","Trebuchet MS",system-ui,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.45}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 20px 56px}
+.crumb{font-size:14px;margin:0 0 10px}
+.crumb a{color:var(--muted)}
+h1{font-family:var(--display);font-size:clamp(26px,4vw,38px);margin:0 0 6px;letter-spacing:-.01em}
+h2{font-family:var(--display);font-size:20px;margin:0 0 4px}
+.lede{max-width:62ch;color:var(--muted);margin:0 0 20px}
+.sub{margin:0 0 10px;color:var(--muted);font-size:14px;max-width:60ch}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.bar label{font-size:14px;color:var(--muted)}
+select,input,.btn-plain{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.btn-plain{cursor:pointer;font-weight:600}
+.btn-plain:hover{background:#f0f4fa}
+.btn-go{font:inherit;font-size:15px;font-weight:700;padding:9px 16px;border:0;border-radius:8px;background:var(--ink);color:#fff;cursor:pointer}
+.btn-go:hover{background:#2a3a5e}
+.btn-go:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid #16213a;outline-offset:2px}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line)}
+th,td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--line);font-size:14px}
+th{font-family:var(--display);font-weight:400}
+td small{display:block;color:var(--muted);font-size:11px}
+td.best{font-weight:700}
+.totals{display:flex;flex-wrap:wrap;gap:12px 36px;margin:10px 0 20px}
+.totals div b{display:block;font-family:var(--display);font-size:28px}
+.totals div span{font-size:13px;color:var(--muted)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;margin:4px 0 6px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.legend i.sw{height:12px;border:0;width:14px;border-radius:3px}
+svg.chart{width:100%;max-width:720px;height:auto;background:var(--panel);border:1px solid var(--line);display:block}
+.takeaway{max-width:66ch;margin:18px 0 0;padding-left:14px;border-left:4px solid var(--ink)}
+.hidden{display:none!important}
