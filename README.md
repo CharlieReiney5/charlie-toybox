@@ -2,9 +2,9 @@
 
 ## Button Bandit
 
-[`bandit-wheel-game/`](bandit-wheel-game/index.html) is an educational tool for teaching how multi-armed bandit algorithms work. Players act as the bandit: they press buttons with hidden payout distributions and try to earn as much as they can before their presses run out. Along the way they run into the explore/exploit trade-off firsthand.
+[`bandits-for-dummies/`](bandits-for-dummies/index.html) is an educational tool for teaching how multi-armed bandit algorithms work. Players act as the bandit: they press buttons with hidden payout distributions and try to earn as much as they can before their presses run out. Along the way they run into the explore/exploit trade-off firsthand.
 
-To play, open `bandit-wheel-game/index.html` in a browser. It is a single self-contained file with no build step or dependencies.
+To play, open `bandits-for-dummies/index.html` in a browser. It is a single self-contained file with no build step or dependencies.
 
 ### What it teaches
 
