@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website optimization: from A/B tests to bandits</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 22px 26px;margin:0 0 26px}
+  .step h2{font-size:24px}
+  .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 2px}
+  .prose{max-width:68ch}
+  .prose p{margin:0 0 10px}
+  .variants{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 16px}
+  .variant{border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:150px;background:var(--panel);border-top:5px solid}
+  .variant b{display:block;font-family:var(--display);font-size:14px}
+  .variant span{font-size:13px;color:var(--muted)}
+  .variant .cta{display:inline-block;margin-top:6px;padding:5px 10px;border-radius:6px;color:#fff;font-size:13px;font-weight:700}
+  .out{margin-top:18px}
+  .out h3{font-family:var(--display);font-weight:400;font-size:17px;margin:18px 0 6px}
+  .verdict{max-width:68ch;margin:10px 0 0;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+  .avg{font-size:14px;color:var(--muted);max-width:68ch;margin:10px 0 0}
+  td:first-child,th:first-child{text-align:left}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  @media(max-width:820px){.twocol{grid-template-columns:1fr}}
+  ul.compare{max-width:68ch;margin:6px 0 0;padding-left:20px}
+  ul.compare li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="crumb"><a href="index.html">← All modules</a></p>
+  <h1>Website optimization: from A/B tests to bandits</h1>
+  <p class="lede">You run a website and want more visitors to sign up. You have ideas for a better headline, button or page, but you do not know which one works. This module starts with the classic answer, an A/B test, and then shows why a multi-armed bandit is the natural next step. Every number here is simulated: each variant has a hidden sign-up rate, and each visitor either signs up or does not.</p>
+
+  <!-- ===================== STEP 1 ===================== -->
+  <section class="step" id="s1">
+    <p class="kicker">Step 1</p>
+    <h2>The classic A/B test</h2>
+    <div class="prose">
+      <p>Two headlines compete for your landing page. In an A/B test, a coin flip decides which headline each visitor sees while the test runs. When the test ends you compare sign-up rates, check whether the difference is statistically significant, and <i>ship</i> the winner to everyone who comes after.</p>
+      <p>Pick how much traffic to spend on the test. A longer test is more likely to pick the right winner, but every visitor in the test has a 50% chance of seeing the worse headline.</p>
+    </div>
+    <div class="variants" id="s1-variants"></div>
+    <div class="bar">
+      <label for="s1-n">Visitors</label>
+      <select id="s1-n"><option value="2000">2,000</option><option value="10000" selected>10,000</option><option value="50000">50,000</option></select>
+      <label for="s1-frac">Test on the first</label>
+      <select id="s1-frac"><option value="0.1">10% of visitors</option><option value="0.25">25% of visitors</option><option value="0.5" selected>50% of visitors</option><option value="1">100% (never ship)</option></select>
+      <button class="btn-go" id="s1-run">Run the A/B test</button>
+      <button class="btn-plain" id="s1-new">New hidden rates</button>
+    </div>
+    <div class="out hidden" id="s1-out">
+      <h3>Test results</h3>
+      <table id="s1-table"></table>
+      <p class="verdict" id="s1-verdict"></p>
+      <div class="totals" id="s1-totals"></div>
+      <h3>Sign-ups lost along the way</h3>
+      <p class="sub">Regret here is the expected number of sign-ups you gave up compared with showing the truly best headline to every visitor. It only grows when someone sees a worse variant.</p>
+      <div class="legend" id="s1-legend"></div>
+      <svg class="chart" id="s1-chart" viewBox="0 0 720 300" role="img" aria-label="Cumulative lost sign-ups by visitor"></svg>
+      <p class="takeaway" id="s1-take"></p>
+    </div>
+  </section>
+
+  <!-- ===================== STEP 2 ===================== -->
+  <section class="step" id="s2">
+    <p class="kicker">Step 2</p>
+    <h2>Let a bandit route the traffic</h2>
+    <div class="prose">
+      <p>An A/B test learns first and acts later. A <b>multi-armed bandit</b> does both at once. Here it uses <i>Thompson sampling</i>: for each visitor it draws a plausible sign-up rate for every headline from what it has seen so far, and shows the headline whose draw is highest. Early on the draws are noisy, so both headlines get traffic, much like an A/B test. As evidence builds up, the better headline wins the draw more and more often, and traffic shifts to it without anyone having to call the test.</p>
+      <p>This runs the same two headlines, with the same hidden rates and the same visitors as Step 1, through three strategies.</p>
+    </div>
+    <div class="bar">
+      <button class="btn-go" id="s2-run">Run all three on the same visitors</button>
+    </div>
+    <div class="out hidden" id="s2-out">
+      <div class="totals" id="s2-totals"></div>
+      <h3>Sign-ups lost along the way</h3>
+      <div class="legend" id="s2-legend"></div>
+      <svg class="chart" id="s2-chart" viewBox="0 0 720 300" role="img" aria-label="Cumulative lost sign-ups for each strategy"></svg>
+      <h3>Where the bandit sent the traffic</h3>
+      <p class="sub">Share of visitors who saw each headline, over time. An A/B test would be a flat 50/50 band until it ships.</p>
+      <div class="legend" id="s2-share-legend"></div>
+      <svg class="chart" id="s2-share" viewBox="0 0 720 220" role="img" aria-label="Bandit traffic share by headline over time"></svg>
+      <p class="avg" id="s2-avg"></p>
+      <p class="takeaway" id="s2-take"></p>
+    </div>
+  </section>
+
+  <!-- ===================== STEP 3 ===================== -->
+  <section class="step" id="s3">
+    <p class="kicker">Step 3</p>
+    <h2>More than two variants</h2>
+    <div class="prose">
+      <p>Real teams rarely have just two ideas. With an A/B/n test, the traffic is split evenly across all variants, so the more ideas you test, the more visitors see something that is not the best. A bandit drops the weak variants quickly and spends its traffic deciding between the strong ones.</p>
+    </div>
+    <div class="variants" id="s3-variants"></div>
+    <div class="bar">
+      <label for="s3-k">Button variants</label>
+      <select id="s3-k"><option>3</option><option selected>4</option><option>5</option><option>6</option></select>
+      <label for="s3-n">Visitors</label>
+      <select id="s3-n"><option value="10000">10,000</option><option value="20000" selected>20,000</option><option value="50000">50,000</option></select>
+      <button class="btn-go" id="s3-run">Run</button>
+      <button class="btn-plain" id="s3-new">New hidden rates</button>
+    </div>
+    <div class="out hidden" id="s3-out">
+      <div class="totals" id="s3-totals"></div>
+      <h3>Sign-ups lost along the way</h3>
+      <div class="legend" id="s3-legend"></div>
+      <svg class="chart" id="s3-chart" viewBox="0 0 720 300" role="img" aria-label="Cumulative lost sign-ups for each strategy"></svg>
+      <h3>Where the bandit sent the traffic</h3>
+      <div class="legend" id="s3-share-legend"></div>
+      <svg class="chart" id="s3-share" viewBox="0 0 720 220" role="img" aria-label="Bandit traffic share by variant over time"></svg>
+      <h3>The hidden truth</h3>
+      <table id="s3-truth"></table>
+      <p class="avg" id="s3-avg"></p>
+      <p class="takeaway" id="s3-take"></p>
+    </div>
+  </section>
+
+  <!-- ===================== STEP 4 ===================== -->
+  <section class="step" id="s4">
+    <p class="kicker">Step 4</p>
+    <h2>Different visitors, different winners</h2>
+    <div class="prose">
+      <p>So far every visitor was treated the same. But a page layout that wins on a phone can lose on a laptop. An A/B test that ships one winner for everyone cannot capture that. A <b>contextual bandit</b> looks at something it knows about each visitor before choosing, here just the device, and learns a separate winner for each kind of visitor. This is the same idea as the wheel in <a href="button-bandit.html?mode=ctx">Button Bandit</a>.</p>
+    </div>
+    <div class="variants" id="s4-variants"></div>
+    <div class="bar">
+      <label for="s4-n">Visitors</label>
+      <select id="s4-n"><option value="10000">10,000</option><option value="30000" selected>30,000</option><option value="60000">60,000</option></select>
+      <button class="btn-go" id="s4-run">Run</button>
+      <button class="btn-plain" id="s4-new">New hidden rates</button>
+    </div>
+    <div class="out hidden" id="s4-out">
+      <div class="totals" id="s4-totals"></div>
+      <h3>Sign-ups lost along the way</h3>
+      <div class="legend" id="s4-legend"></div>
+      <svg class="chart" id="s4-chart" viewBox="0 0 720 300" role="img" aria-label="Cumulative lost sign-ups for each strategy"></svg>
+      <h3>The hidden truth</h3>
+      <table id="s4-truth"></table>
+      <p class="avg" id="s4-avg"></p>
+      <p class="takeaway" id="s4-take"></p>
+    </div>
+  </section>
+
+  <!-- ===================== WRAP-UP ===================== -->
+  <section class="step">
+    <p class="kicker">Wrap-up</p>
+    <h2>A bandit is the next step after an A/B test</h2>
+    <div class="twocol">
+      <div>
+        <h3 style="font-family:var(--display);font-weight:400;margin:6px 0">Reach for a bandit when</h3>
+        <ul class="compare">
+          <li>every visitor counts: a sale, a sign-up or a short campaign you cannot rerun</li>
+          <li>you have many variants, or keep adding new ones</li>
+          <li>the best choice depends on who the visitor is</li>
+          <li>the winner can change over time and you never want to stop learning</li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="font-family:var(--display);font-weight:400;margin:6px 0">An A/B test still earns its place when</h3>
+        <ul class="compare">
+          <li>you need a clean, unbiased estimate of how much better B is, for a report or a decision</li>
+          <li>the outcome you care about shows up weeks later (retention, revenue) and a bandit would be steering on stale data</li>
+          <li>the change is risky and you want a fixed, pre-agreed exposure</li>
+        </ul>
+      </div>
+    </div>
+    <p class="takeaway">Both start the same way, by trying every option. The difference is what happens next. An A/B test keeps splitting traffic until someone calls it; a bandit moves traffic toward what is working as soon as the evidence supports it, and keeps a little exploration going in case it was wrong.</p>
+  </section>
+</div>
+
+<script src="shared.js"></script>
+<script>
+const {betaFast}=BFD;
+const $=id=>document.getElementById(id);
+const COL=['#2f6fed','#f2a900','#1fa56b','#c43c8c','#7a4fd6','#e4572e'];
+const NAMES=['A','B','C','D','E','F'];
+// strategy styles for the regret charts: [label, colour, dashed]
+const POL={
+  split:['A/B test that never stops (even split)','#e4572e',true],
+  ship: ['A/B test, then ship the winner','#7a4fd6',false],   // label is reworded per step by shipLabel()
+  ts:   ['Bandit (Thompson sampling)','#1fa56b',false],
+  tsseg:['Contextual bandit (uses device)','#0f9bb5',false],
+};
+function shipLabel(l){POL.ship[0]=l;}
+const fmt=x=>Math.round(x).toLocaleString();
+const pc=(x,d=1)=>(100*x).toFixed(d)+'%';
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+/* ---------- the simulation ---------- */
+// world: {K, segs:[{name,share}], rates[seg][arm]}
+// stream: one shared list of visitors so every strategy faces exactly the same people.
+// Each visitor has a device (seg) and a "propensity" u; they sign up for arm a if u < rate.
+function makeStream(world,N){
+  const seg=new Uint8Array(N), u=new Float64Array(N);
+  for(let t=0;t<N;t++){
+    let r=Math.random(), s=0; while(s<world.segs.length-1&&r>=world.segs[s].share){r-=world.segs[s].share;s++;}
+    seg[t]=s; u[t]=Math.random();
+  }
+  return {N,seg,u};
+}
+const BUCKETS=50;
+// policy: 'split' | 'ship' | 'ts' | 'tsseg'; testN: visitors in the test (for 'ship')
+function runPolicy(world,stream,policy,testN){
+  const {K,rates}=world, S=world.segs.length, N=stream.N;
+  const rows=policy==='tsseg'?S:1;
+  const succ=Array.from({length:rows},()=>new Float64Array(K)), fail=Array.from({length:rows},()=>new Float64Array(K));
+  const shown=Array.from({length:S},()=>new Float64Array(K)), conv=Array.from({length:S},()=>new Float64Array(K));
+  const regret=new Float64Array(N+1), share=Array.from({length:K},()=>new Float64Array(BUCKETS));
+  const bsize=N/BUCKETS;
+  let cum=0, total=0, shipped=-1, testStats=null;
+  for(let t=0;t<N;t++){
+    const s=stream.seg[t]; let arm=0;
+    if(policy==='split') arm=Math.floor(Math.random()*K);
+    else if(policy==='ship'){
+      if(t<testN) arm=Math.floor(Math.random()*K);
+      else{
+        if(shipped<0){ // the test just ended: pick the best observed rate, for everyone
+          let n=new Float64Array(K), c=new Float64Array(K);
+          for(let ss=0;ss<S;ss++)for(let a=0;a<K;a++){n[a]+=shown[ss][a];c[a]+=conv[ss][a];}
+          let bv=-1; for(let a=0;a<K;a++){const v=n[a]?c[a]/n[a]:0; if(v>bv){bv=v;shipped=a;}}
+          testStats={n,c};
+        }
+        arm=shipped;
+      }
+    } else {
+      const r=policy==='tsseg'?s:0; let bv=-1;
+      for(let a=0;a<K;a++){const v=betaFast(1+succ[r][a],1+fail[r][a]); if(v>bv){bv=v;arm=a;}}
+    }
+    const y=stream.u[t]<rates[s][arm];
+    if(policy==='ts'||policy==='tsseg'){const r=policy==='tsseg'?s:0; if(y)succ[r][arm]++; else fail[r][arm]++;}
+    shown[s][arm]++; if(y){conv[s][arm]++;total++;}
+    cum+=Math.max(...rates[s])-rates[s][arm]; regret[t+1]=cum;
+    share[arm][Math.min(BUCKETS-1,Math.floor(t/bsize))]++;
+  }
+  for(let a=0;a<K;a++)for(let b=0;b<BUCKETS;b++)share[a][b]/=bsize;
+  if(policy==='ship'&&!testStats){ // test covered all traffic
+    let n=new Float64Array(K), c=new Float64Array(K);
+    for(let ss=0;ss<S;ss++)for(let a=0;a<K;a++){n[a]+=shown[ss][a];c[a]+=conv[ss][a];}
+    let bv=-1; for(let a=0;a<K;a++){const v=n[a]?c[a]/n[a]:0; if(v>bv){bv=v;shipped=a;}}
+    testStats={n,c};
+  }
+  return {regret,total,shown,conv,share,shipped,testStats};
+}
+function expectedBest(world,stream){let e=0;for(let t=0;t<stream.N;t++)e+=Math.max(...world.rates[stream.seg[t]]);return e;}
+// best arm overall (traffic-weighted across segments)
+function overallRates(world){return Array.from({length:world.K},(_,a)=>world.segs.reduce((t,s,i)=>t+s.share*world.rates[i][a],0));}
+
+// Average final regret over many fresh visitor streams, computed in small chunks so the page stays responsive.
+function averageRuns(world,N,policies,testN,el,done){
+  const runs=N>=50000?40:N>=20000?60:100, sums=Object.fromEntries(policies.map(p=>[p,0]));
+  let i=0, beat=0;
+  el.textContent=`Averaging over ${runs} more simulated runs…`;
+  (function chunk(){
+    const end=Math.min(runs,i+4);
+    for(;i<end;i++){
+      const st=makeStream(world,N), r={};
+      for(const p of policies){r[p]=runPolicy(world,st,p,testN).regret[N];sums[p]+=r[p];}
+      if(policies.includes('ship')&&r.ts!==undefined&&r.ts<r.ship)beat++;
+    }
+    if(i<runs){el.textContent=`Averaging over ${runs} more simulated runs… ${i}/${runs}`;setTimeout(chunk,0);return;}
+    const avg=Object.fromEntries(policies.map(p=>[p,sums[p]/runs]));
+    el.innerHTML=`Averaged over ${runs} fresh runs with the same hidden rates, sign-ups lost: `
+      +policies.map(p=>`${POL[p][0]} <b>${fmt(avg[p])}</b>`).join(', ')+'.'
+      +(policies.includes('ship')&&policies.includes('ts')?` The bandit lost fewer sign-ups than test-then-ship in <b>${Math.round(100*beat/runs)}%</b> of runs.`
+        +(beat/runs<0.5&&avg.ts<avg.ship?' A well-timed test often wins a single run, but now and then it ships the wrong variant and loses big, so on average the bandit still comes out ahead, without anyone having to pick a test length.':'')
+        +(avg.ts>avg.ship?' Here a test of this length happened to be well tuned for these rates; the bandit got close without being told how long to explore.':'')
+        +' A single run is partly luck, so this average is the fairer comparison.':'');
+    if(done)done(avg);
+  })();
+}
+
+/* ---------- shared rendering ---------- */
+function legend(el,policies){el.innerHTML=policies.map(p=>`<span><i style="border-color:${POL[p][1]};${POL[p][2]?'border-top-style:dashed':''}"></i>${POL[p][0]}</span>`).join('');}
+function regretChart(svg,res,policies,N){BFD.drawLineChart(svg,policies.map(p=>[res[p].regret,...POL[p].slice(1)]),{xmax:N,xlabel:'visitors',ylabel:'sign-ups lost (expected)'});}
+function shareChart(svg,legEl,share,world,labels){
+  BFD.drawShareChart(svg,share,COL,{xmax:STATE.lastN,xlabel:'visitors'});
+  legEl.innerHTML=labels.map((l,a)=>`<span><i class="sw" style="background:${COL[a]}"></i>${l}</span>`).join('');
+}
+function variantCards(el,labels,extra){
+  el.innerHTML=labels.map((l,a)=>`<div class="variant" style="border-top-color:${COL[a]}"><b>Variant ${NAMES[a]}</b><span>${l}</span>${extra?extra(a):''}</div>`).join('');
+}
+function totals(el,items){el.innerHTML=items.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');}
+function busy(btn,on){btn.disabled=on;}
+const STATE={lastN:0};
+
+/* ---------- Step 1 & 2: two headlines ---------- */
+const HEADLINES=['“Start your free trial”','“See what you have been missing”'];
+let W1=null, ST1=null, R1=null;
+function newWorld1(){
+  const lo=rnd(0.03,0.06), hi=lo*rnd(1.12,1.35);
+  const r=Math.random()<.5?[lo,hi]:[hi,lo];
+  W1={K:2,segs:[{name:'All',share:1}],rates:[r]};
+  ST1=null; R1=null;
+  variantCards($('s1-variants'),HEADLINES,()=>`<span style="display:block;margin-top:4px">sign-up rate: <b>hidden</b></span>`);
+  $('s1-out').classList.add('hidden'); $('s2-out').classList.add('hidden');
+}
+// two-proportion z-test, two-sided p-value
+function erf(x){const t=1/(1+0.3275911*Math.abs(x));const y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y;}
+function pValue(n1,c1,n2,c2){
+  if(!n1||!n2)return 1; const p=(c1+c2)/(n1+n2), se=Math.sqrt(p*(1-p)*(1/n1+1/n2));
+  if(!se)return 1; const z=Math.abs(c1/n1-c2/n2)/se; return 1-erf(z/Math.SQRT2);
+}
+function ci(n,c){if(!n)return '–';const p=c/n,h=1.96*Math.sqrt(p*(1-p)/n);return `${pc(p,2)} ± ${pc(h,2)}`;}
+
+function runStep1(){
+  const N=+$('s1-n').value, frac=+$('s1-frac').value, testN=Math.round(N*frac);
+  ST1=makeStream(W1,N); STATE.lastN=N; shipLabel('A/B test, then ship the winner');
+  const ship=runPolicy(W1,ST1,'ship',testN), split=runPolicy(W1,ST1,'split');
+  R1={N,testN,frac,ship,split};
+  const rates=W1.rates[0], bi=rates[0]>rates[1]?0:1, {n,c}=ship.testStats;
+  $('s1-table').innerHTML='<tr><th>Variant</th><th>Visitors in test</th><th>Sign-ups</th><th>Observed rate (95% interval)</th><th>True rate</th></tr>'
+    +[0,1].map(a=>`<tr><td style="color:${COL[a]};font-family:var(--display)">${NAMES[a]} <small style="display:inline">${HEADLINES[a]}</small></td><td>${fmt(n[a])}</td><td>${fmt(c[a])}</td><td>${ci(n[a],c[a])}</td><td class="${a===bi?'best':''}">${pc(rates[a],2)}</td></tr>`).join('');
+  const p=pValue(n[0],c[0],n[1],c[1]), sig=p<0.05, right=ship.shipped===bi;
+  const lift=rates[bi]/rates[1-bi]-1;
+  $('s1-verdict').innerHTML=
+    `After ${fmt(testN)} visitors, <b>${NAMES[ship.shipped]}</b> had the higher observed rate. p = ${p<0.001?'&lt; 0.001':p.toFixed(3)}: `
+    +(sig?'the difference is statistically significant at the usual 5% level. ':'<b>not</b> significant at the usual 5% level, so in real life you would probably keep the test running. Here, it ships the leader anyway. ')
+    +(frac<1?`The remaining ${fmt(N-testN)} visitors all saw ${NAMES[ship.shipped]}, `:'The test used all the traffic, so nothing was ever shipped, ')
+    +(frac<1?(right?'which was the right call.':`which was the <b>wrong</b> call: the true winner was ${NAMES[bi]} (${pc(lift,0)} better).`):'')
+  const exp=expectedBest(W1,ST1);
+  totals($('s1-totals'),[
+    [fmt(ship.total),'sign-ups you got'],
+    [fmt(exp),'expected if every visitor saw the best headline'],
+    [fmt(ship.regret[N]),'sign-ups lost (regret)'],
+    [pc(1-ship.regret[N]/exp,1),'of the best possible you captured'],
+  ]);
+  const pols=frac<1?['split','ship']:['split'];
+  const res={split,ship}; legend($('s1-legend'),pols); regretChart($('s1-chart'),res,pols,N);
+  $('s1-take').innerHTML=frac<1
+    ? `The purple line climbs during the test, when half the visitors see the worse headline, then ${right?'goes flat once the winner ships':'keeps climbing at full speed after the wrong headline ships'}. The red dashed line is what happens if the test never ends. Try a shorter test: it loses less while testing but picks the wrong winner more often. Try 2,000 visitors: the test rarely reaches significance at all. That trade-off between learning and earning is exactly what a bandit manages for you.`
+    : `With the test running for all traffic, half of all visitors see the worse headline, so sign-ups are lost at a steady rate the whole time. Shipping a winner partway through stops the bleeding, but you have to choose when.`;
+  $('s1-out').classList.remove('hidden');
+}
+
+function runStep2(){
+  if(!R1) runStep1();
+  const {N,testN,frac}=R1; STATE.lastN=N; shipLabel('A/B test, then ship the winner');
+  const ts=runPolicy(W1,ST1,'ts'), res={split:R1.split,ship:R1.ship,ts};
+  const pols=frac<1?['split','ship','ts']:['split','ts'];
+  const rates=W1.rates[0], bi=rates[0]>rates[1]?0:1;
+  const tsBest=ts.shown[0][bi]/N;
+  totals($('s2-totals'),pols.map(p=>[fmt(res[p].regret[N]),`sign-ups lost: ${POL[p][0]}`]).concat([[pc(tsBest,0),`of visitors the bandit showed the better headline (${NAMES[bi]})`]]));
+  legend($('s2-legend'),pols); regretChart($('s2-chart'),res,pols,N);
+  shareChart($('s2-share'),$('s2-share-legend'),ts.share,W1,HEADLINES.map((h,a)=>`${NAMES[a]} ${h}`));
+  $('s2-take').innerHTML=
+    `The bandit does not need you to choose a test length. It explored both headlines early, while it could not tell them apart, and then moved traffic to ${NAMES[bi]} at its own pace. `
+    +`Its regret curve bends and flattens, like a well-timed A/B test, but without the risk of stopping too early or too late. `
+    +`It also never fully stops checking the other headline, so if ${NAMES[bi]} had been a fluke early on, it could still recover.`;
+  $('s2-out').classList.remove('hidden');
+  const btn=$('s2-run'); busy(btn,true);
+  averageRuns(W1,N,pols,testN,$('s2-avg'),()=>busy(btn,false));
+}
+
+/* ---------- Step 3: many variants ---------- */
+const CTAS=['Get started','Start free','Sign up now','Try it free','Join today','Create account'];
+let W3=null;
+function newWorld3(){
+  const K=+$('s3-k').value, base=rnd(0.03,0.05);
+  const r=Array.from({length:K},()=>base*rnd(0.8,1.15));
+  r[Math.floor(Math.random()*K)]=base*rnd(1.3,1.5);
+  W3={K,segs:[{name:'All',share:1}],rates:[r]};
+  variantCards($('s3-variants'),CTAS.slice(0,K),a=>`<br><span class="cta" style="background:${COL[a]}">${CTAS[a]}</span>`);
+  $('s3-out').classList.add('hidden');
+}
+function runStep3(){
+  const N=+$('s3-n').value, K=W3.K, testN=Math.round(N*0.25); STATE.lastN=N;
+  const st=makeStream(W3,N);
+  const res={split:runPolicy(W3,st,'split'),ship:runPolicy(W3,st,'ship',testN),ts:runPolicy(W3,st,'ts')};
+  const pols=['split','ship','ts'], rates=W3.rates[0], bi=rates.indexOf(Math.max(...rates));
+  shipLabel('A/B/n test on the first 25%, then ship');
+  totals($('s3-totals'),pols.map(p=>[fmt(res[p].regret[N]),`sign-ups lost: ${POL[p][0]}`]));
+  legend($('s3-legend'),pols); regretChart($('s3-chart'),res,pols,N);
+  shareChart($('s3-share'),$('s3-share-legend'),res.ts.share,W3,CTAS.slice(0,K).map((l,a)=>`${NAMES[a]} ${l}`));
+  $('s3-truth').innerHTML='<tr><th>Variant</th><th>True sign-up rate</th><th>Visitors shown, A/B/n test (first 25%)</th><th>Visitors shown, bandit (whole run)</th></tr>'
+    +rates.map((v,a)=>`<tr><td style="color:${COL[a]};font-family:var(--display)">${NAMES[a]} <small style="display:inline">${CTAS[a]}</small></td><td class="${a===bi?'best':''}">${pc(v,2)}</td><td>${fmt(res.ship.testStats.n[a])}</td><td>${fmt(res.ts.shown[0][a])} <small style="display:inline">(${pc(res.ts.shown[0][a]/N,0)})</small></td></tr>`).join('');
+  const shippedRight=res.ship.shipped===bi;
+  $('s3-take').innerHTML=
+    `With ${K} variants, an even split shows the best one to only ${pc(1/K,0)} of visitors, so ${pc(1-1/K,0)} of the test traffic goes to a worse button. `
+    +`The A/B/n test shipped <b>${NAMES[res.ship.shipped]}</b>, ${shippedRight?'the true winner':`not the true winner (${NAMES[bi]})`}. `
+    +`The bandit gave each weak variant only enough traffic to rule it out and spent the rest on the leaders. Try 6 variants: the gap between the even split and the bandit grows with every idea you add.`;
+  $('s3-out').classList.remove('hidden');
+  const btn=$('s3-run'); busy(btn,true);
+  averageRuns(W3,N,pols,testN,$('s3-avg'),()=>busy(btn,false));
+}
+
+/* ---------- Step 4: segments (context) ---------- */
+const LAYOUTS=['Short form, one field','Video hero','Long page with details'];
+let W4=null;
+function newWorld4(){
+  const base=rnd(0.03,0.05);
+  // mobile favours the short form, desktop favours the long page; the video is decent on both
+  const mob=[base*rnd(1.35,1.6), base*rnd(1.05,1.2), base*rnd(0.7,0.9)];
+  const desk=[base*rnd(0.8,0.95), base*rnd(1.05,1.2), base*rnd(1.35,1.6)];
+  W4={K:3,segs:[{name:'Mobile',share:0.6},{name:'Desktop',share:0.4}],rates:[mob,desk]};
+  variantCards($('s4-variants'),LAYOUTS);
+  $('s4-out').classList.add('hidden');
+}
+function runStep4(){
+  const N=+$('s4-n').value, testN=Math.round(N*0.25); STATE.lastN=N;
+  const st=makeStream(W4,N);
+  const res={ship:runPolicy(W4,st,'ship',testN),ts:runPolicy(W4,st,'ts'),tsseg:runPolicy(W4,st,'tsseg')};
+  const pols=['ship','ts','tsseg'];
+  shipLabel('A/B test on the first 25%, then ship one winner');
+  totals($('s4-totals'),pols.map(p=>[fmt(res[p].regret[N]),`sign-ups lost: ${POL[p][0]}`]));
+  legend($('s4-legend'),pols); regretChart($('s4-chart'),res,pols,N);
+  const ov=overallRates(W4), obi=ov.indexOf(Math.max(...ov));
+  $('s4-truth').innerHTML='<tr><th>Visitors</th>'+LAYOUTS.map((l,a)=>`<th style="color:${COL[a]}">${NAMES[a]}<small>${l}</small></th>`).join('')+'<th>Contextual bandit showed</th></tr>'
+    +W4.segs.map((sg,s)=>{const r=W4.rates[s], b=r.indexOf(Math.max(...r)), tot=res.tsseg.shown[s].reduce((x,y)=>x+y,0);
+      return `<tr><td>${sg.name} <small style="display:inline">(${pc(sg.share,0)} of traffic)</small></td>`+r.map((v,a)=>`<td class="${a===b?'best':''}">${pc(v,2)}</td>`).join('')
+        +`<td>${r.map((_,a)=>`${NAMES[a]} ${pc(res.tsseg.shown[s][a]/tot,0)}`).join(' · ')}</td></tr>`;}).join('')
+    +`<tr><td>Everyone</td>${ov.map((v,a)=>`<td class="${a===obi?'best':''}">${pc(v,2)}</td>`).join('')}<td>A/B test shipped ${NAMES[res.ship.shipped]}</td></tr>`;
+  $('s4-take').innerHTML=
+    `There is no single best layout here: the short form wins on phones and the long page wins on laptops. `
+    +`The A/B test and the plain bandit can only find the best layout <i>on average</i> (bold in the "Everyone" row), so they keep losing sign-ups on whichever device that layout does not suit, and their regret never flattens. `
+    +`The contextual bandit learns one winner per device and its regret does flatten. The price is that it has to learn twice, once for each kind of visitor, which is why it starts slower. With many segments and little traffic, that cost can outweigh the gain, the same lesson as the wheel in Button Bandit.`;
+  $('s4-out').classList.remove('hidden');
+  const btn=$('s4-run'); busy(btn,true);
+  averageRuns(W4,N,pols,testN,$('s4-avg'),()=>busy(btn,false));
+}
+
+/* ---------- wiring ---------- */
+$('s1-run').addEventListener('click',()=>{runStep1();$('s2-out').classList.add('hidden');});
+$('s1-new').addEventListener('click',newWorld1);
+['s1-n','s1-frac'].forEach(id=>$(id).addEventListener('change',()=>{R1=null;$('s1-out').classList.add('hidden');$('s2-out').classList.add('hidden');}));
+$('s2-run').addEventListener('click',runStep2);
+$('s3-run').addEventListener('click',runStep3);
+$('s3-new').addEventListener('click',newWorld3);
+$('s3-k').addEventListener('change',newWorld3);
+$('s4-run').addEventListener('click',runStep4);
+$('s4-new').addEventListener('click',newWorld4);
+newWorld1(); newWorld3(); newWorld4();
+</script>
+</body>
+</html>

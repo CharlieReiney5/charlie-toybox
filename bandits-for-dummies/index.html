@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bandits for Dummies</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:10px}
+  .card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;color:inherit;text-decoration:none;border-top:6px solid var(--ink)}
+  a.card:hover{box-shadow:0 6px 18px rgba(22,33,58,.12)}
+  .card .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+  .card h2{font-size:21px;margin-bottom:8px}
+  .card p{margin:0 0 12px;font-size:15px;flex:1}
+  .card .go{font-weight:700;font-size:14px}
+  .card.soon{background:transparent;border-style:dashed;border-top-style:dashed;color:var(--muted)}
+  .links{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px}
+  .links a{color:var(--ink)}
+  h3{font-family:var(--display);font-weight:400;font-size:18px;margin:34px 0 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Bandits for Dummies</h1>
+  <p class="lede">Hands-on lessons on multi-armed bandits: how to keep learning which option is best while still getting the most out of the options you have. Start with the game, then see how the same idea shows up in real products.</p>
+
+  <h3>Start here</h3>
+  <div class="cards">
+    <div class="card" style="border-top-color:#2f6fed">
+      <p class="kicker">The game</p>
+      <h2>Button Bandit</h2>
+      <p>Be the bandit yourself. Press buttons with hidden payouts and feel the explore/exploit trade-off, then compare your regret with a Thompson-sampling bandit.</p>
+      <div class="links">
+        <a href="button-bandit.html"><b>1. Intro: A vs B</b> (start here)</a>
+        <a href="button-bandit.html?mode=fixed">2. More buttons</a>
+        <a href="button-bandit.html?mode=ctx">3. Contextual wheel</a>
+      </div>
+    </div>
+  </div>
+
+  <h3>Bandits in the real world</h3>
+  <div class="cards" id="apps">
+    <a class="card" href="website.html" style="border-top-color:#1fa56b">
+      <p class="kicker">Digital experiences</p>
+      <h2>Website optimization</h2>
+      <p>Headlines, buttons and page layouts with hidden sign-up rates. Run a classic A/B test, then watch a bandit route the same traffic, handle many variants, and personalise by device.</p>
+      <span class="go">Open module →</span>
+    </a>
+    <div class="card soon">
+      <p class="kicker">Coming soon</p>
+      <h2>Another application</h2>
+      <p>More modules showing bandits in other settings are planned. Ideas include recommendations and content ranking, pricing and promotions, and adaptive clinical trials.</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>
