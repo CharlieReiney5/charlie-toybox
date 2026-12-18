@@ -4,7 +4,7 @@
 
 [`bandits-for-dummies/`](bandits-for-dummies/index.html) is a set of hands-on lessons on how multi-armed bandit algorithms work. It starts with a game where you play the bandit yourself, then moves on to modules showing how bandits are used in real products.
 
-To start, open `bandits-for-dummies/index.html` in a browser. It is a menu that links to every module. There is no build step and no dependencies: each module is one HTML file that loads the shared `shared.js` (random draws, Thompson-sampling helpers, charts) and `shared.css` (base styles) from the same folder.
+Play it online at https://charliereiney5.github.io/charlie-toybox/, or open `bandits-for-dummies/index.html` in a browser. It is a menu that links to every module. There is no build step and no dependencies: each module is one HTML file that loads the shared `shared.js` (random draws, Thompson-sampling helpers, charts) and `shared.css` (base styles) from the same folder.
 
 | File | What it is |
 |---|---|
