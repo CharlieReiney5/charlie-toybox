@@ -20,6 +20,35 @@
   }
   function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
+  /* ---------- statistics ---------- */
+  // Standard normal CDF, Abramowitz & Stegun 26.2.17 (absolute error below 1e-7).
+  function normCdf(z){
+    const t=1/(1+0.2316419*Math.abs(z)), d=0.3989423*Math.exp(-z*z/2);
+    const p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));
+    return z>0?1-p:p;
+  }
+  // Two-sided p-value of a pooled two-proportion z-test: cA successes out of nA against cB out of nB.
+  // Returns 1 when either group is empty or there is no variance to test (all 0s or all 1s).
+  function pValue(nA,cA,nB,cB){
+    if(!nA||!nB) return 1;
+    const p=(cA+cB)/(nA+nB), se=Math.sqrt(p*(1-p)*(1/nA+1/nB));
+    if(!se) return 1;
+    return Math.min(1, 2*(1-normCdf(Math.abs(cB/nB-cA/nA)/se)));   // the approximation can overshoot 1 by ~3e-7
+  }
+
+  /* ---------- long simulations ---------- */
+  // Calls body(i) for i = 0..total-1, `size` at a time, handing control back to the browser between
+  // chunks so the page stays responsive. progress(i) runs after each unfinished chunk, done() at the end.
+  function runInChunks(total,size,body,progress,done){
+    let i=0;
+    (function chunk(){
+      const end=Math.min(total,i+size);
+      for(;i<end;i++) body(i);
+      if(i<total){ if(progress) progress(i); setTimeout(chunk,0); return; }
+      if(done) done();
+    })();
+  }
+
   /* ---------- line chart ---------- */
   // series: [[values, color, dashed?], ...] drawn in order (last on top). values[t] for t = 0..xmax.
   // opts: {xmax, xlabel, ylabel, ymax?, ymin?, percent?, xfmt?, yfmt?}  xfmt/yfmt format axis ticks
@@ -61,5 +90,7 @@
     svg.innerHTML=g;
   }
 
-  window.BFD={randn,gammaSample,betaSample,betaMean,betaFast,shuffle,drawLineChart,drawShareChart};
+  const BFD={randn,gammaSample,betaSample,betaMean,betaFast,shuffle,normCdf,pValue,runInChunks,drawLineChart,drawShareChart};
+  if(typeof window!=='undefined') window.BFD=BFD;
+  if(typeof module!=='undefined'&&module.exports) module.exports=BFD;   // lets the Node tests load this file
 })();

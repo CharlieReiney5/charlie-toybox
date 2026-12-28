@@ -222,7 +222,7 @@
 
 <script src="shared.js"></script>
 <script>
-const {betaFast}=BFD;
+const {betaFast,pValue,runInChunks}=BFD;
 const $=id=>document.getElementById(id);
 const COL=['#2f6fed','#f2a900','#1fa56b','#c43c8c','#7a4fd6','#e4572e'];
 const NAMES=['A','B','C','D','E','F'];
@@ -308,16 +308,13 @@ function overallRates(world){return Array.from({length:world.K},(_,a)=>world.seg
 function averageRuns(world,N,policies,testN,el,done,opts={}){
   const unit=opts.unit||'sign-ups lost', f=opts.f||fmt;
   const runs=N>=50000?40:N>=20000?60:100, sums=Object.fromEntries(policies.map(p=>[p,0]));
-  let i=0, beat=0;
+  let beat=0;
   el.textContent=`Averaging over ${runs} more simulated runs…`;
-  (function chunk(){
-    const end=Math.min(runs,i+4);
-    for(;i<end;i++){
-      const st=makeStream(world,N), r={};
-      for(const p of policies){r[p]=runPolicy(world,st,p,testN).regret[N];sums[p]+=r[p];}
-      if(policies.includes('ship')&&r.ts!==undefined&&r.ts<r.ship)beat++;
-    }
-    if(i<runs){el.textContent=`Averaging over ${runs} more simulated runs… ${i}/${runs}`;setTimeout(chunk,0);return;}
+  runInChunks(runs,4,()=>{
+    const st=makeStream(world,N), r={};
+    for(const p of policies){r[p]=runPolicy(world,st,p,testN).regret[N];sums[p]+=r[p];}
+    if(policies.includes('ship')&&r.ts!==undefined&&r.ts<r.ship)beat++;
+  },i=>{el.textContent=`Averaging over ${runs} more simulated runs… ${i}/${runs}`;},()=>{
     const avg=Object.fromEntries(policies.map(p=>[p,sums[p]/runs]));
     el.innerHTML=`Averaged over ${runs} fresh runs with the same hidden rates, ${unit}: `
       +policies.map(p=>`${polLabel(p,opts.labels)} <b>${f(avg[p])}</b>`).join(', ')+'.'
@@ -326,7 +323,7 @@ function averageRuns(world,N,policies,testN,el,done,opts={}){
         +(avg.ts>avg.ship?' Here a test of this length happened to be well tuned for these rates; the bandit got close without being told how long to explore.':'')
         +' A single run is partly luck, so this average is the fairer comparison.':'');
     if(done)done(avg);
-  })();
+  });
 }
 
 /* ---------- shared rendering ---------- */
@@ -355,12 +352,6 @@ function newWorld1(){
   ST1=null; R1=null;
   variantCards($('s1-variants'),HEADLINES,()=>`<span style="display:block;margin-top:4px">sign-up rate: <b>hidden</b></span>`);
   $('s1-out').classList.add('hidden'); $('s2-out').classList.add('hidden');
-}
-// two-proportion z-test, two-sided p-value
-function erf(x){const t=1/(1+0.3275911*Math.abs(x));const y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y;}
-function pValue(n1,c1,n2,c2){
-  if(!n1||!n2)return 1; const p=(c1+c2)/(n1+n2), se=Math.sqrt(p*(1-p)*(1/n1+1/n2));
-  if(!se)return 1; const z=Math.abs(c1/n1-c2/n2)/se; return 1-erf(z/Math.SQRT2);
 }
 function ci(n,c){if(!n)return '–';const p=c/n,h=1.96*Math.sqrt(p*(1-p)/n);return `${pc(p,2)} ± ${pc(h,2)}`;}
 

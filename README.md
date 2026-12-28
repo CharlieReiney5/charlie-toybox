@@ -85,5 +85,15 @@ It compares measure-once-then-pin, a plain Thompson-sampling bandit that remembe
 ## Adding a module
 
 1. Create `bandits-for-dummies/<module>.html`, loading `shared.css` and `shared.js`.
-2. Reuse `BFD.betaSample` / `BFD.betaFast` for Thompson sampling and `BFD.drawLineChart` / `BFD.drawShareChart` for regret and traffic-share charts (both take `xfmt` / `yfmt` to format axis ticks).
+2. Reuse `BFD.betaSample` / `BFD.betaFast` for Thompson sampling, `BFD.pValue` (two-proportion z-test) and `BFD.normCdf` for significance, `BFD.runInChunks` for long averaging loops that keep the page responsive, and `BFD.drawLineChart` / `BFD.drawShareChart` for regret and traffic-share charts (both take `xfmt` / `yfmt` to format axis ticks).
 3. Add a card for it to `index.html`.
+4. Run `npm test` (or `node --test tests/*.test.js`). The tests check that every page's script parses and that every `BFD` helper it uses exists.
+
+## Tests
+
+The site itself has no dependencies; the tests need only Node 20 or later and use its built-in test runner. Run `npm test` from the repo root. GitHub Actions runs the same command on every pull request.
+
+- `tests/sampling.test.js`: the random samplers (normal, Gamma, Beta, the fast Beta approximation, shuffle) match their known means and variances. The tests swap `Math.random` for a seeded generator, so every run gets the same draws and the checks never flake.
+- `tests/stats.test.js`: the normal CDF and p-value match reference values, plus the chunked-loop helper.
+- `tests/charts.test.js`: the SVG charts draw one line or band per series without `NaN`s.
+- `tests/pages.test.js`: every page's inline script parses and only uses `BFD` helpers that exist.
