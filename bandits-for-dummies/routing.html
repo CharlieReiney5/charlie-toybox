@@ -92,7 +92,7 @@
 
 <script src="shared.js"></script>
 <script>
-const {randn}=BFD;
+const {randn,runInChunks}=BFD;
 const $=id=>document.getElementById(id);
 const COL=['#2f6fed','#f2a900','#1fa56b','#c43c8c'];
 const ROUTES=['Premium transit','Cloud region East','Cloud region West','Budget provider'];
@@ -189,16 +189,15 @@ function run(){
   $('out').classList.remove('hidden');
   // averages over fresh runs with the same routes and scenario
   const runs=N>=50000?8:N>=20000?15:30, sums=Object.fromEntries(POLS.map(p=>[p,0])), btn=$('run'); btn.disabled=true;
-  let i=0; $('avg').textContent=`Averaging over ${runs} more runs…`;
-  (function chunk(){
+  $('avg').textContent=`Averaging over ${runs} more runs…`;
+  runInChunks(runs,1,()=>{
     const nz=makeNoise(N);
     for(const p of POLS)sums[p]+=runPolicy(p,N,scen,truth,nz).regret[N];
-    i++;
-    if(i<runs){$('avg').textContent=`Averaging over ${runs} more runs… ${i}/${runs}`;setTimeout(chunk,0);return;}
+  },i=>{$('avg').textContent=`Averaging over ${runs} more runs… ${i}/${runs}`;},()=>{
     $('avg').innerHTML=`Averaged over ${runs} runs with fresh jitter, extra ms-equivalent per request: `+POLS.map(p=>`${POL[p][0]} <b>${(sums[p]/runs/N).toFixed(1)}</b>`).join(', ')+'.';
     const a=p=>sums[p]/runs/N; $('take').innerHTML=takeaway(a('plain'),a('disc'),a('win'));
     btn.disabled=false;
-  })();
+  });
 }
 
 $('run').addEventListener('click',run);
